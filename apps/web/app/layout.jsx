@@ -18,6 +18,7 @@ import { getRuntimeMonetizationConfig } from "@/lib/ads/runtimeConfig";
 import { getSiteSetting } from "@/lib/publicContent";
 import { SiteBrandingProvider } from "@/components/providers/SiteBrandingProvider";
 import NavigationProgressProvider from "@/components/providers/NavigationProgressProvider";
+import PwaInstall from "@/components/pwa/PwaInstall";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -55,7 +56,9 @@ const baseMetadata = {
   authors: [{ name: "Asif", url: "/author/asif" }],
   icons: {
     icon: "/logo.png",
+    apple: "/icons/apple-touch-icon.png",
   },
+  appleWebApp: { capable: true, title: "asif.to", statusBarStyle: "default" },
   openGraph: {
     title: "asif.to — Mobile-First Coding Tutorials & Revision",
     description:
@@ -83,7 +86,10 @@ export async function generateMetadata() {
     ...baseMetadata,
     title: { ...baseMetadata.title, default: branding.title ? `${branding.title}${branding.tagline ? ` — ${branding.tagline}` : ""}` : baseMetadata.title.default },
     description: branding.description || baseMetadata.description,
-    icons: { icon: branding.faviconUrl || branding.logoUrl || "/logo.png" },
+    icons: {
+      ...baseMetadata.icons,
+      icon: branding.faviconUrl || branding.logoUrl || "/logo.png",
+    },
     openGraph: { ...baseMetadata.openGraph, title: branding.title || baseMetadata.openGraph.title, description: branding.description || baseMetadata.openGraph.description, siteName: branding.title || baseMetadata.openGraph.siteName, ...(branding.logoUrl ? { images: [branding.logoUrl] } : {}) },
   };
 }
@@ -93,6 +99,10 @@ export const viewport = {
   initialScale: 1,
   viewportFit: "cover",
   colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
 };
 
 export default async function RootLayout({ children, modal }) {
@@ -167,6 +177,7 @@ export default async function RootLayout({ children, modal }) {
                       {modal}
                       <FloatingPlayground />
                       <BottomNav />
+                      <PwaInstall />
                     </ScrollNavProvider>
                   </AuthPromptProvider>
                 </AuthBridge>
