@@ -2,30 +2,66 @@ import { cache } from "react";
 
 const API_REVALIDATE_SECONDS = 60;
 
-async function fetchPublicData(path, errorLabel) {
+// Thrown when the API is unreachable or failing (network error, 5xx, 429).
+// Primary page content must not turn that into a "not found" + noindex page:
+// Google drops noindexed URLs within days, while a 5xx only makes it retry.
+export class ContentUnavailableError extends Error {
+  constructor(label, cause) {
+    super(`Public content temporarily unavailable: ${label}`);
+    this.name = "ContentUnavailableError";
+    this.cause = cause;
+  }
+}
+
+export function isTransientStatus(status) {
+  return status === 429 || status >= 500;
+}
+
+async function fetchPublicData(path, errorLabel, { strict = false } = {}) {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   if (!baseUrl) return null;
 
+  let response;
   try {
-    const response = await fetch(`${baseUrl}${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       next: { revalidate: API_REVALIDATE_SECONDS },
     });
-    if (!response.ok) return null;
+  } catch (error) {
+    console.error(`Error fetching ${errorLabel}:`, error);
+    if (strict) throw new ContentUnavailableError(errorLabel, error);
+    return null;
+  }
 
+  if (!response.ok) {
+    if (strict && isTransientStatus(response.status)) {
+      console.error(`Error fetching ${errorLabel}: HTTP ${response.status}`);
+      throw new ContentUnavailableError(errorLabel);
+    }
+    return null;
+  }
+
+  try {
     const body = await response.json();
     return body.data || null;
   } catch (error) {
-    console.error(`Error fetching ${errorLabel}:`, error);
+    console.error(`Error parsing ${errorLabel}:`, error);
+    if (strict) throw new ContentUnavailableError(errorLabel, error);
     return null;
   }
 }
 
+// Fetches the main content of an indexable page. A missing item (404) is still
+// null; an API outage throws so the page answers 5xx instead of noindex.
+function fetchPageContent(path, errorLabel) {
+  return fetchPublicData(path, errorLabel, { strict: true });
+}
+
 export const getCourse = cache((courseSlug) =>
-  fetchPublicData(`/courses/slug/${encodeURIComponent(courseSlug)}`, "course"),
+  fetchPageContent(`/courses/slug/${encodeURIComponent(courseSlug)}`, "course"),
 );
 
 const getPublicTopicByPath = cache((path) =>
-  fetchPublicData(`/topics/public/${path}`, "public topic"),
+  fetchPageContent(`/topics/public/${path}`, "public topic"),
 );
 
 export const getPublicAllTopics = cache((limit = 8) =>
@@ -44,24 +80,18 @@ export function getPublicTopic(courseSlug, topicPath) {
 }
 
 export const getChapterData = cache((courseSlug, chapterSlug) =>
-  fetchPublicData(
-    `/courses/slug/${encodeURIComponent(courseSlug)}/chapters/${encodeURIComponent(chapterSlug)}`,
-    "chapter",
-  ),
+  fetchPageContent(
+    `/courses/slug/${encodeURIComponent(courseSlug)}/chapters/${encodeURIComponent(chapterSlug)}`, "chapter"),
 );
 
 const getPublicInterviewQuestionsCached = cache((courseSlug, page = 1) =>
-  fetchPublicData(
-    `/interview-questions/public/${encodeURIComponent(courseSlug)}?page=${encodeURIComponent(page)}&limit=15`,
-    "interview questions",
-  ),
+  fetchPageContent(
+    `/interview-questions/public/${encodeURIComponent(courseSlug)}?page=${encodeURIComponent(page)}&limit=15`, "interview questions"),
 );
 
 const getPublicInterviewQuestionCached = cache((courseSlug, questionSlug) =>
-  fetchPublicData(
-    `/interview-questions/public/${encodeURIComponent(courseSlug)}/${encodeURIComponent(questionSlug)}`,
-    "interview question",
-  ),
+  fetchPageContent(
+    `/interview-questions/public/${encodeURIComponent(courseSlug)}/${encodeURIComponent(questionSlug)}`, "interview question"),
 );
 
 export async function getPublicInterviewQuestions(courseSlug, page) {
@@ -74,7 +104,7 @@ export async function getPublicInterviewQuestion(courseSlug, questionSlug) {
 
 export const getPublicInterviewCategories = cache((courseSlug) => {
   const query = courseSlug ? `?course=${encodeURIComponent(courseSlug)}` : "";
-  return fetchPublicData(`/topic-categories/public${query}`, "interview categories");
+  return fetchPageContent(`/topic-categories/public${query}`, "interview categories");
 });
 
 export const getPublicInterviewCategory = cache(
@@ -98,7 +128,7 @@ export const getPublicInterviewCategory = cache(
       ? `/topic-categories/public/${encodeURIComponent(courseSlug)}/${encodeURIComponent(categorySlug)}?page=${encodeURIComponent(page)}&limit=15`
       : `/topic-categories/public/${encodeURIComponent(categorySlug)}?page=${encodeURIComponent(page)}&limit=15`;
 
-    return fetchPublicData(path, "interview category");
+    return fetchPageContent(path, "interview category");
   },
 );
 
@@ -107,7 +137,7 @@ export const getCheatsheets = cache(() =>
 );
 
 export const getCheatsheet = cache((slug) =>
-  fetchPublicData(`/cheatsheets/${encodeURIComponent(slug)}`, "cheatsheet"),
+  fetchPageContent(`/cheatsheets/${encodeURIComponent(slug)}`, "cheatsheet"),
 );
 
 export const getCourses = cache(() =>

@@ -31,3 +31,29 @@ export function formatCanonicalUrl(basePath = "", customSuffixOrUrl = "", defaul
 
   return cleanBase === "/" ? `${siteBase}/${finalSlug}` : `${siteBase}${cleanBase}/${finalSlug}`;
 }
+
+/**
+ * Returns the path of a canonical URL that points at asif.to itself (absolute
+ * or root-relative), or "" when it is empty, off-site or unparseable. Used so
+ * sitemap/search URLs match the canonical the page declares.
+ *
+ * @param {string} canonicalUrl
+ * @returns {string} e.g. "/nextjs/interview-questions/forms/what-is-x"
+ */
+export function sameSiteCanonicalPath(canonicalUrl = "") {
+  const raw = String(canonicalUrl || "").trim();
+  if (!raw) return "";
+  if (!/^https?:\/\//i.test(raw) && !raw.startsWith("/")) return "";
+  try {
+    const url = new URL(raw, "https://asif.to");
+    if (url.hostname.toLowerCase().replace(/^www\./, "") !== "asif.to") return "";
+    const path = url.pathname.replace(/\/+$/, "");
+    return path && path !== "/" ? path : "";
+  } catch {
+    return "";
+  }
+}
+
+// /courses/:course/:chapter is a legacy route that only redirects to
+// /:course/:chapter, so a chapter canonical in that shape is never the page.
+export const isLegacyChapterPath = (path = "") => /^\/courses\/[^/]+\/[^/]+$/.test(path);

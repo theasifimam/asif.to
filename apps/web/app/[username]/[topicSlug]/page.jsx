@@ -3,7 +3,7 @@ import CourseTopicPage, {
   buildTopicMetadata,
 } from "@/components/courses/CourseTopicPage";
 import { getChapterData, getPublicTopic, getPublicInterviewCategories } from "@/lib/publicContent";
-import { absoluteUrl, assetUrl, getSiteUrl, jsonLd } from "@/lib/seo";
+import { absoluteUrl, assetUrl, chapterCanonicalUrl, getSiteUrl, jsonLd } from "@/lib/seo";
 import { authorIdentity, buildPersonSchema } from "@/lib/authorIdentity";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { processInternalLinks } from "@/lib/internalLinks";
@@ -21,7 +21,7 @@ function buildChapterMetadata(data, courseSlug, chapterSlug) {
     chapter.seoDescription ||
     chapter.summary ||
     `Read ${chapter.title} in the ${course.title} course on asif.to.`;
-  const canonical = absoluteUrl(
+  const canonical = chapterCanonicalUrl(
     chapter.canonicalUrl,
     chapterPath(data, courseSlug, chapterSlug),
   );
@@ -75,7 +75,7 @@ function buildChapterMetadata(data, courseSlug, chapterSlug) {
 function chapterStructuredData(data, courseSlug, chapterSlug) {
   const { course, chapter } = data;
   const siteUrl = getSiteUrl();
-  const canonical = absoluteUrl(
+  const canonical = chapterCanonicalUrl(
     chapter.canonicalUrl,
     chapterPath(data, courseSlug, chapterSlug),
   );

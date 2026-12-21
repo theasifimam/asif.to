@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import multer from "multer";
 
+import mongoose from "mongoose";
 import connectDB from "./configs/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
@@ -108,6 +109,17 @@ app.get("/health", (req, res) => {
   res.json({
     status: "ok",
     message: "asif.to API is running",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Readiness for the web app: 503 while MongoDB is not connected, so the site can
+// answer "temporarily unavailable" instead of rendering pages as missing.
+app.get("/health/ready", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({
+    status: ready ? "ok" : "unavailable",
+    database: ready ? "connected" : "disconnected",
     timestamp: new Date().toISOString(),
   });
 });

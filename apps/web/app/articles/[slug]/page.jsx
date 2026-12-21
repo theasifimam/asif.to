@@ -1,6 +1,7 @@
 import ArticleClient from "@/components/articles/ArticleClient";
 import { authorIdentity, buildPersonSchema } from "@/lib/authorIdentity";
 import { absoluteUrl, assetUrl, jsonLd } from "@/lib/seo";
+import { ContentUnavailableError, isTransientStatus } from "@/lib/publicContent";
 
 export const dynamic = "force-dynamic";
 
@@ -8,48 +9,42 @@ async function getArticle(slugWithId) {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
   if (!slugWithId) return null;
 
+  // Set when the API itself fails (network error, 5xx, 429). A miss on every
+  // lookup then means "unknown", not "not found": we answer 5xx so Google
+  // retries later instead of seeing a noindexed page and dropping the URL.
+  let unavailable = false;
+  async function lookup(path) {
+    try {
+      const response = await fetch(`${baseUrl}${path}`, {
+        next: { revalidate: 60 },
+      });
+      if (!response.ok) {
+        if (isTransientStatus(response.status)) unavailable = true;
+        return null;
+      }
+      const body = await response.json();
+      return body?.data || null;
+    } catch {
+      unavailable = true;
+      return null;
+    }
+  }
+
   const lastDash = slugWithId.lastIndexOf("-");
   const possibleId = lastDash >= 0 ? slugWithId.slice(lastDash + 1) : "";
   const looksLikeMongoId = /^[a-f0-9]{24}$/i.test(possibleId);
 
-  if (looksLikeMongoId) {
-    try {
-      const byId = await fetch(`${baseUrl}/articles/${possibleId}`, {
-        next: { revalidate: 60 },
-      });
-      if (byId.ok) {
-        const body = await byId.json();
-        if (body?.data) return body.data;
-      }
-    } catch {}
-  }
+  const article =
+    (looksLikeMongoId && (await lookup(`/articles/${possibleId}`))) ||
+    (await lookup(`/articles/slug/${encodeURIComponent(slugWithId)}`)) ||
+    (looksLikeMongoId && lastDash > 0
+      ? await lookup(
+          `/articles/slug/${encodeURIComponent(slugWithId.slice(0, lastDash))}`,
+        )
+      : null);
 
-  try {
-    const byFullSlug = await fetch(
-      `${baseUrl}/articles/slug/${encodeURIComponent(slugWithId)}`,
-      { next: { revalidate: 60 } },
-    );
-    if (byFullSlug.ok) {
-      const body = await byFullSlug.json();
-      if (body?.data) return body.data;
-    }
-  } catch {}
-
-  if (looksLikeMongoId && lastDash > 0) {
-    const cleanSlug = slugWithId.slice(0, lastDash);
-    try {
-      const bySlug = await fetch(
-        `${baseUrl}/articles/slug/${encodeURIComponent(cleanSlug)}`,
-        { next: { revalidate: 60 } },
-      );
-      if (bySlug.ok) {
-        const body = await bySlug.json();
-        return body?.data || null;
-      }
-    } catch {}
-  }
-
-  return null;
+  if (!article && unavailable) throw new ContentUnavailableError("article");
+  return article || null;
 }
 
 import { getImageUrl } from "@/lib/config";

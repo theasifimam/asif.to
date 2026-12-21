@@ -10,6 +10,7 @@ import Company from "../models/Company.js";
 import { hasPermission } from "../utils/permissions.js";
 import { publicJobFilter } from "../utils/jobValidation.js";
 import { countQuestionsByCategory, isThinInterviewCategory } from "../utils/interviewCategoryQuality.js";
+import { isLegacyChapterPath, sameSiteCanonicalPath } from "../utils/canonical.js";
 
 const CACHE_MS = 60_000;
 let cachedIndex = null;
@@ -39,7 +40,7 @@ async function buildSearchIndex(req, res, admin) {
       ? { author: req.user._id } : published;
     const [courses, chapters, topics, articles, categories, questions, users, jobs, companies] = await Promise.all([
       allowed("courses.view") ? Course.find(published).select("title slug subtitle keywords techId order updatedAt").lean() : [],
-      allowed("courses.view") ? Chapter.find(published).select("title slug summary keywords content course order updatedAt").populate("course", "title slug techId status").lean() : [],
+      allowed("courses.view") ? Chapter.find(published).select("title slug summary keywords content course order canonicalUrl updatedAt").populate("course", "title slug techId status").lean() : [],
       allowed("topics.view") ? CourseTopic.find(published).select("title slug excerpt keywords content type course category order updatedAt").populate("course", "title slug techId status").populate("category", "name slug").lean() : [],
       Article.find({ isUserGenerated: { $ne: true }, ...(!admin ? { visibility: { $nin: ["private", "unlisted"] } } : {}), $or: [
         ...(articleAccess ? [{ ...articleFilter, type: { $in: ["article", null] } }] : []),
@@ -47,7 +48,7 @@ async function buildSearchIndex(req, res, admin) {
         { _id: null },
       ] }).select("title slug content seoDescription keywords type techId order topic updatedAt").populate("topic", "name").lean(),
       allowed("topics.view") ? TopicCategory.find(admin ? {} : { status: { $ne: "draft" }, noindex: { $ne: true } }).select("name slug description seoTitle seoDescription keywords updatedAt course track").populate("course", "title slug status").lean() : [],
-      allowed("interview_questions.view") ? Question.find({ type: "interview", ...(!admin ? { status: { $ne: "draft" } } : {}) }).select("question slug answer tags difficulty category course updatedAt").populate("category", "name slug").populate("course", "title slug techId status").lean() : [],
+      allowed("interview_questions.view") ? Question.find({ type: "interview", ...(!admin ? { status: { $ne: "draft" } } : {}) }).select("question slug answer tags difficulty category course canonicalUrl updatedAt").populate("category", "name slug").populate("course", "title slug techId status").lean() : [],
       allowed("users.view") ? User.find(admin ? { deletedAt: null } : {
         deletedAt: null, status: "active", "settings.profileVisibility": { $ne: "private" },
       }).select(admin ? "fullName username email role status updatedAt" : "fullName username bio expertise updatedAt").lean() : [],
@@ -62,15 +63,22 @@ async function buildSearchIndex(req, res, admin) {
       description: item.subtitle, keywords: item.keywords, course: item.title, technology: item.techId,
       priority: 12, updatedAt: item.updatedAt,
     }));
-    chapters.filter((item) => item.course && (admin || item.course.status === "published")).forEach((item) => items.push({
+    chapters.filter((item) => item.course && (admin || item.course.status === "published")).forEach((item) => {
+      // Use the page's declared canonical so the sitemap lists the URL Google is told to index.
+      const canonicalPath = sameSiteCanonicalPath(item.canonicalUrl);
+      const url = canonicalPath && !isLegacyChapterPath(canonicalPath)
+        ? canonicalPath
+        : `/courses/${item.course.slug}/${item.slug}`;
+      items.push({
       id: `chapter:${item._id}`, type: "chapter", title: item.title,
-      url: `/courses/${item.course.slug}/${item.slug}`, description: item.summary,
+      url, description: item.summary,
       adminUrl: `/courses/${item.course._id}/chapters/${item._id}`,
       keywords: item.keywords, headings: headings((item.content || []).join("\n")),
       content: plainText((item.content || []).join(" ")).slice(0, 700),
       course: item.course.title, category: "Chapter", technology: item.course.techId, priority: 10,
       updatedAt: item.updatedAt,
-    }));
+      });
+    });
     topics.filter((item) => item.course && (admin || item.course.status === "published")).forEach((item) => {
       const categorySlug = item.category?.slug && item.category.slug !== item.slug ? `/${item.category.slug}` : "";
       items.push({ id: `topic:${item._id}`, type: item.type === "interview" ? "question" : "topic", title: item.title,
@@ -109,10 +117,14 @@ async function buildSearchIndex(req, res, admin) {
     questions.filter((item) => admin || !item.course || item.course.status === "published").forEach((item) => {
       const courseSlug = item.course?.slug;
       const catSlug = item.category?.slug || "fundamentals";
+      // A stored canonical (e.g. /:course/interview-questions/:category/:slug) is
+      // what the question page declares, so list that URL rather than the short one.
+      const canonicalPath = courseSlug && item.slug ? sameSiteCanonicalPath(item.canonicalUrl) : "";
       const url =
-        courseSlug && item.slug
-          ? `/${courseSlug}/interview-questions/${item.slug}`
-          : `/interview-questions/${catSlug}`;
+        canonicalPath
+          || (courseSlug && item.slug
+            ? `/${courseSlug}/interview-questions/${item.slug}`
+            : `/interview-questions/${catSlug}`);
       // Without a course the entry points at its category page, so it must not
       // re-introduce a category that was held back above (thin, noindex or draft).
       if (!admin && !(courseSlug && item.slug) && item.category && !indexedCategoryIds.has(String(item.category._id))) return;
