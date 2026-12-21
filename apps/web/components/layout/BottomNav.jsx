@@ -43,7 +43,7 @@ const MENU_SECTIONS = [
   {
     title: "Courses & Tutorials",
     description: "Step-by-step full-stack learning tracks",
-    href: "/",
+    href: "/courses",
     icon: BookOpen,
     badge: "Interactive",
     color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
@@ -252,6 +252,30 @@ export default function BottomNav() {
             {isHomeActive && !isMenuOpen && (
               <span className="text-xs font-bold tracking-tight whitespace-nowrap animate-in fade-in zoom-in-95 duration-200">
                 Home
+              </span>
+            )}
+          </span>
+        </Link>
+
+        {/* Jobs Tab */}
+        <Link
+          href="/jobs"
+          onClick={() => setIsMenuOpen(false)}
+          aria-label="Jobs"
+          className={`flex items-center gap-1.5 rounded-full transition-all duration-300 ${
+            pathname.startsWith("/jobs") && !isMenuOpen
+              ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 px-3.5"
+              : "text-zinc-500 dark:text-zinc-400 hover:text-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800/60 active:scale-95"
+          }`}
+          aria-current={
+            pathname.startsWith("/jobs") && !isMenuOpen ? "page" : undefined
+          }
+        >
+          <span className="flex min-h-11 min-w-11 items-center justify-center gap-1.5">
+            <BriefcaseBusiness className="w-4 h-4 shrink-0" />
+            {pathname.startsWith("/jobs") && !isMenuOpen && (
+              <span className="text-xs font-bold tracking-tight whitespace-nowrap animate-in fade-in zoom-in-95 duration-200">
+                Jobs
               </span>
             )}
           </span>

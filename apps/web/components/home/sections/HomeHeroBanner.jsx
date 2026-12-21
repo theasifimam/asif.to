@@ -11,7 +11,7 @@ export default function HomeHeroBanner() {
   };
 
   return (
-    <section className="relative overflow-hidden rounded-4xl sm:rounded-[2.5rem] bg-linear-to-br from-blue-500/10 via-indigo-500/10 to-sky-500/10 p-5 sm:p-9 border border-blue-500/15 dark:border-blue-500/20 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-zinc-900/90 shadow-sm min-w-0">
+    <section id="learn" className="scroll-mt-24 relative overflow-hidden rounded-4xl sm:rounded-[2.5rem] bg-linear-to-br from-blue-500/10 via-indigo-500/10 to-sky-500/10 p-5 sm:p-9 border border-blue-500/15 dark:border-blue-500/20 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-zinc-900/90 shadow-sm min-w-0">
       {/* Subtle Ambient Radial Glows */}
       <div className="absolute -right-12 -top-12 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl pointer-events-none" />
       <div className="absolute -left-12 -bottom-12 w-80 h-80 rounded-full bg-indigo-600/15 blur-3xl pointer-events-none" />
@@ -20,15 +20,15 @@ export default function HomeHeroBanner() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/60 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 max-w-full whitespace-nowrap text-[9px] min-[360px]:text-[10px] sm:text-[11px] font-black tracking-wide sm:tracking-wider uppercase mb-3.5 text-zinc-700 dark:text-zinc-300 shadow-xs backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Live Developer Learning Platform
+            Level up while you job hunt
           </div>
 
-          <h1 className="font-outfit text-2xl xs:text-3xl sm:text-4xl lg:text-[2.65rem] font-black tracking-tight leading-[1.1] text-balance text-zinc-900 dark:text-white">
+          <h2 className="font-outfit text-2xl xs:text-3xl sm:text-4xl lg:text-[2.65rem] font-black tracking-tight leading-[1.1] text-balance text-zinc-900 dark:text-white">
             Learn. Practice. Revise.{" "}
             <span className="text-blue-600 dark:text-blue-400 drop-shadow-sm">
               Prove Your Skills.
             </span>
-          </h1>
+          </h2>
 
           <p className="mt-3 max-w-xl text-xs sm:text-sm leading-relaxed font-medium text-zinc-600 dark:text-zinc-400">
             Structured courses, a multi-language playground, flashcards,

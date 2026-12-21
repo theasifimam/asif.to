@@ -5,6 +5,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useHomePageData } from "./useHomePageData";
 import { useCoursesScroll } from "./useCoursesScroll";
+import HomeJobsHero from "./sections/HomeJobsHero";
+import HomeJobsSection from "./sections/HomeJobsSection";
 import HomeHeroBanner from "./sections/HomeHeroBanner";
 import HomeCoursesSection from "./sections/HomeCoursesSection";
 import HomeInteractiveBento from "./sections/HomeInteractiveBento";
@@ -19,6 +21,9 @@ export default function HomePageClient({
   courses = [],
   initialTopics = [],
   initialArticles = [],
+  jobs = [],
+  jobTaxonomy = null,
+  totalJobs = 0,
 }) {
   const {
     selectedTech,
@@ -46,10 +51,16 @@ export default function HomePageClient({
       <Header />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-20 sm:pt-24 flex flex-col gap-8 sm:gap-14 min-w-0">
-        {/* 1. HERO BANNER */}
+        {/* 1. JOB SEARCH HERO */}
+        <HomeJobsHero taxonomy={jobTaxonomy} totalJobs={totalJobs} />
+
+        {/* 2. FEATURED JOBS + BROWSE BY COUNTRY, CITY, CATEGORY */}
+        <HomeJobsSection jobs={jobs} taxonomy={jobTaxonomy} />
+
+        {/* 3. LEARN: skills banner that leads into courses and practice */}
         <HomeHeroBanner />
 
-        {/* 2. STRUCTURED COURSES SECTION */}
+        {/* 4. STRUCTURED COURSES SECTION */}
         <HomeCoursesSection
           courses={courses}
           filteredCourses={filteredCourses}

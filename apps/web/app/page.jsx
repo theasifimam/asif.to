@@ -6,9 +6,20 @@ import {
   getUniqueListableCourses,
 } from "@/lib/courseSchema";
 import { getPublicAllTopics, getPublicArticles } from "@/lib/publicContent";
+import { fetchJobTaxonomy, fetchJobs } from "@/lib/jobs";
 
 export const metadata = {
+  title: { absolute: "Jobs in the UAE & Gulf | asif.to" },
+  description:
+    "Search reviewed jobs in Dubai, Abu Dhabi, Riyadh, Doha and across the Gulf. Save jobs, set alerts, apply to employers directly, and sharpen your skills with free courses.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "Jobs in the UAE & Gulf | asif.to",
+    description:
+      "Reviewed jobs from real employers across the UAE and the Gulf, refreshed daily.",
+    url: "/",
+    type: "website",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -32,11 +43,18 @@ const getCourses = cache(async () => {
 });
 
 export default async function HomePage() {
-  const [courses, topicsData, articlesData] = await Promise.all([
-    getCourses(),
-    getPublicAllTopics(10),
-    getPublicArticles(6),
-  ]);
+  const [courses, topicsData, articlesData, jobsData, taxonomyData] =
+    await Promise.all([
+      getCourses(),
+      getPublicAllTopics(10),
+      getPublicArticles(6),
+      fetchJobs({ sort: "featured", limit: 6 }),
+      fetchJobTaxonomy(),
+    ]);
+
+  const jobs = Array.isArray(jobsData?.data) ? jobsData.data : [];
+  const jobTaxonomy = taxonomyData?.data || null;
+  const totalJobs = jobsData?.pagination?.totalCount || 0;
 
   const initialTopics = topicsData?.topics || [];
   const initialArticles = Array.isArray(articlesData)
@@ -50,6 +68,9 @@ export default async function HomePage() {
         courses={courses}
         initialTopics={initialTopics}
         initialArticles={initialArticles}
+        jobs={jobs}
+        jobTaxonomy={jobTaxonomy}
+        totalJobs={totalJobs}
       />
     </>
   );
