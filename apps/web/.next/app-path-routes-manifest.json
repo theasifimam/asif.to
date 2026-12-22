@@ -59,6 +59,7 @@
   "/library/new/page": "/library/new",
   "/library/page": "/library",
   "/login/page": "/login",
+  "/manifest.webmanifest/route": "/manifest.webmanifest",
   "/page": "/",
   "/play/page": "/play",
   "/playground/page": "/playground",

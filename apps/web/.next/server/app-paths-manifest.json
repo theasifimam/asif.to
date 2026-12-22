@@ -59,6 +59,7 @@
   "/library/new/page": "app/library/new/page.js",
   "/library/page": "app/library/page.js",
   "/login/page": "app/login/page.js",
+  "/manifest.webmanifest/route": "app/manifest.webmanifest/route.js",
   "/page": "app/page.js",
   "/play/page": "app/play/page.js",
   "/playground/page": "app/playground/page.js",

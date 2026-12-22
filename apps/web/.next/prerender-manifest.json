@@ -430,6 +430,35 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/manifest.webmanifest": {
+      "initialHeaders": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "application/manifest+json",
+        "x-next-cache-tags": "_N_T_/layout,_N_T_/manifest.webmanifest/layout,_N_T_/manifest.webmanifest/route,_N_T_/manifest.webmanifest"
+      },
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/manifest.webmanifest",
+      "dataRoute": null,
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/play": {
       "experimentalBypassFor": [
         {
@@ -1375,8 +1404,8 @@
   },
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "d90bb5de1895c96180536eeff177ae59",
-    "previewModeSigningKey": "3a282a859777238631bf2b79131cd7b46250084d649f5ce6b3bf6e9de4d8f46b",
-    "previewModeEncryptionKey": "c5744c742ee3b165c768888a2761c4ae0540573c3b912023d4d27f7fb0e0c346"
+    "previewModeId": "69ea4a9b8e29e292607fdb80a5091009",
+    "previewModeSigningKey": "a8700b4889effbe451a952e77cbc9f3aec9dc939fab9fa90356d8f4f7de440a7",
+    "previewModeEncryptionKey": "e17a75a1685d2b7f30226e8efd0bd2986bc8083c27c0eeab1bf8b1c4a8da8e15"
   }
 }
