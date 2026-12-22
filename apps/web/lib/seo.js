@@ -25,6 +25,35 @@ export function absoluteUrl(value, fallbackPath = "/") {
   return `${siteUrl}/${candidate.replace(/^\/+/, "")}`;
 }
 
+const LEGACY_CHAPTER_PATH = /^\/courses\/[^/]+\/[^/]+\/?$/;
+
+function sameSiteHost(hostname) {
+  const bare = (value) => String(value || "").toLowerCase().replace(/^www\./, "");
+  try {
+    return bare(hostname) === bare(new URL(siteUrl).hostname);
+  } catch {
+    return false;
+  }
+}
+
+// /courses/:course/:chapter only redirects to /:course/:chapter, so a chapter
+// canonical stored with that legacy shape points Google at a redirect (and,
+// with a stale course slug, at a dead URL). Ignore it and use the real path.
+export function chapterCanonicalUrl(value, fallbackPath) {
+  const stored = String(value || "").trim();
+  if (stored) {
+    try {
+      const url = new URL(stored, `${siteUrl}/`);
+      if (!(sameSiteHost(url.hostname) && LEGACY_CHAPTER_PATH.test(url.pathname))) {
+        return absoluteUrl(stored, fallbackPath);
+      }
+    } catch {
+      // Unparseable value: fall back to the chapter's own path.
+    }
+  }
+  return absoluteUrl("", fallbackPath);
+}
+
 export function assetUrl(value) {
   const candidate = String(value || "/logo.png").trim();
   if (/^https?:\/\//i.test(candidate)) return candidate;

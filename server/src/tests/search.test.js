@@ -93,3 +93,31 @@ test("admin search requires authentication and rejects ordinary readers", async 
   route.stack[1].handle({ user: { role: "reader" } }, res, () => assert.fail("reader entered admin search"));
   assert.equal(res.statusCode, 403);
 });
+
+test("search index lists chapter and question URLs that match their declared canonicals", async (t) => {
+  const course = { _id: "c", title: "Course", slug: "csharp-and-dotnet", techId: "csharp", status: "published" };
+  const next = { _id: "n", title: "Next.js", slug: "nextjs", techId: "nextjs", status: "published" };
+  fixtures(t, {
+    Chapter: [
+      { _id: "legacy", title: "Generics", slug: "generics", course,
+        canonicalUrl: "https://asif.to/courses/csharp-dotnet-complete-course/generics" },
+      { _id: "own", title: "Intro", slug: "intro", course, canonicalUrl: "https://asif.to/csharp-and-dotnet/intro" },
+      { _id: "none", title: "Setup", slug: "setup", course },
+    ],
+    Question: [
+      { _id: "q1", question: "Upload?", slug: "upload", course: next, category: { _id: "cat", slug: "files" },
+        canonicalUrl: "https://asif.to/nextjs/interview-questions/files/upload" },
+      { _id: "q2", question: "Off-site?", slug: "offsite", course: next, canonicalUrl: "https://example.com/x" },
+      { _id: "q3", question: "Plain?", slug: "plain", course: next },
+    ],
+  });
+  const res = response();
+  await getAdminSearchIndex({ user: { _id: "admin", role: "super_admin" } }, res);
+  const url = (id) => res.body.data.items.find((item) => item.id === id).url;
+  assert.equal(url("chapter:legacy"), "/courses/csharp-and-dotnet/generics");
+  assert.equal(url("chapter:own"), "/csharp-and-dotnet/intro");
+  assert.equal(url("chapter:none"), "/courses/csharp-and-dotnet/setup");
+  assert.equal(url("question:q1"), "/nextjs/interview-questions/files/upload");
+  assert.equal(url("question:q2"), "/nextjs/interview-questions/offsite");
+  assert.equal(url("question:q3"), "/nextjs/interview-questions/plain");
+});
