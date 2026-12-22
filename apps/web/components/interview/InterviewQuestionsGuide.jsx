@@ -15,7 +15,7 @@ import {
   getPublicInterviewCategory,
   getRelatedContent,
 } from "@/lib/publicContent";
-import { absoluteUrl, getSiteUrl, jsonLd } from "@/lib/seo";
+import { contentCanonicalUrl, absoluteUrl, getSiteUrl, jsonLd } from "@/lib/seo";
 import { processInternalLinks } from "@/lib/internalLinks";
 import { toPlainText } from "@/lib/plainText.mjs";
 import InterviewAnswer from "./InterviewAnswer";
@@ -69,7 +69,7 @@ export async function buildCategoryInterviewGuideMetadata(
   const path = targetCourseSlug
     ? `/${encodeURIComponent(targetCourseSlug)}/interview-questions/${encodeURIComponent(category.slug || categorySlug)}${pageNum > 1 ? `?page=${pageNum}` : ""}`
     : `/interview-questions/${encodeURIComponent(category.slug || categorySlug)}${pageNum > 1 ? `?page=${pageNum}` : ""}`;
-  const canonical = absoluteUrl(category.canonicalUrl || "", path);
+  const canonical = contentCanonicalUrl(pageNum > 1 ? "" : category.canonicalUrl, path);
 
   return {
     title,

@@ -54,6 +54,18 @@ export function sameSiteCanonicalPath(canonicalUrl = "") {
   }
 }
 
+/**
+ * Same rule the web app uses for its canonical tag: a stored same-site canonical
+ * counts only while it still names this page (same first segment and slug).
+ * Renamed courses otherwise leave dead URLs in the sitemap.
+ */
+export function currentCanonicalPath(canonicalUrl = "", actualPath = "") {
+  const path = sameSiteCanonicalPath(canonicalUrl);
+  const a = path.split("/").filter(Boolean);
+  const b = String(actualPath).split("/").filter(Boolean);
+  return a.length > 1 && a[0] === b[0] && a.at(-1) === b.at(-1) ? path : "";
+}
+
 // /courses/:course/:chapter is a legacy route that only redirects to
 // /:course/:chapter, so a chapter canonical in that shape is never the page.
 export const isLegacyChapterPath = (path = "") => /^\/courses\/[^/]+\/[^/]+$/.test(path);

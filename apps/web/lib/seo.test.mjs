@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chapterCanonicalUrl } from "./seo.js";
+import { chapterCanonicalUrl, contentCanonicalUrl } from "./seo.js";
 
 test("chapterCanonicalUrl ignores legacy /courses/ canonicals that only redirect", () => {
   assert.equal(
@@ -26,4 +26,13 @@ test("chapterCanonicalUrl keeps other stored canonicals and falls back when empt
     "https://example.com/courses/a/b",
   );
   assert.equal(chapterCanonicalUrl("", "/reactjs/chapter-1"), "https://asif.to/reactjs/chapter-1");
+});
+
+test("contentCanonicalUrl drops stored canonicals left behind by renames", () => {
+  const path = "/javascript/interview-questions/web-components";
+  assert.equal(contentCanonicalUrl("https://asif.to/javascript-complete-guide/interview-questions/web-components", path), `https://asif.to${path}`);
+  assert.equal(contentCanonicalUrl("https://asif.to/javascript/interview-questions/dom/web-components", path), "https://asif.to/javascript/interview-questions/dom/web-components");
+  assert.equal(contentCanonicalUrl("/articles/old-slug", "/articles/new-slug"), "https://asif.to/articles/new-slug");
+  assert.equal(contentCanonicalUrl("https://example.com/original", path), "https://example.com/original");
+  assert.equal(contentCanonicalUrl("", path), `https://asif.to${path}`);
 });

@@ -15,7 +15,7 @@ import {
   getPublicInterviewQuestion,
   getRelatedContent,
 } from "@/lib/publicContent";
-import { absoluteUrl, getSiteUrl, jsonLd } from "@/lib/seo";
+import { absoluteUrl, contentCanonicalUrl, getSiteUrl, jsonLd } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { InterviewQuestionAd } from "@/components/ads/SemanticAds";
 import { processInternalLinks } from "@/lib/internalLinks";
@@ -34,7 +34,7 @@ export async function buildInterviewQuestionMetadata(courseSlug, questionSlug) {
     question.seoDescription ||
     question.answer?.slice(0, 160) ||
     "Interview question answer, code example and explanation.";
-  const canonical = absoluteUrl(
+  const canonical = contentCanonicalUrl(
     question.canonicalUrl,
     `/${encodeURIComponent(course.slug)}/interview-questions/${encodeURIComponent(question.slug)}`,
   );
@@ -68,7 +68,7 @@ export default async function InterviewQuestionArticle({
   if (!data) notFound();
 
   const { question, course, previous, next } = data;
-  const canonical = absoluteUrl(
+  const canonical = contentCanonicalUrl(
     question.canonicalUrl,
     `/${encodeURIComponent(course.slug)}/interview-questions/${encodeURIComponent(question.slug)}`,
   );

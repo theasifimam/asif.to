@@ -17,7 +17,7 @@ import TopicMarkdown from "@/components/articles/TopicMarkdown";
 import AuthorIdentityCard from "@/components/authors/AuthorIdentityCard";
 import SafeHeroImage from "@/components/ui/SafeHeroImage";
 import { getPublicTopic } from "@/lib/publicContent";
-import { absoluteUrl, getSiteUrl } from "@/lib/seo";
+import { contentCanonicalUrl, absoluteUrl, getSiteUrl } from "@/lib/seo";
 import { getImageUrl } from "@/lib/config";
 import { processInternalLinks } from "@/lib/internalLinks";
 
@@ -59,7 +59,7 @@ function estimateReadingTime(topic, questions) {
 
 function structuredData(courseSlug, topic, questions) {
   const canonical =
-    topic.canonicalUrl || `${siteUrl}${pathForTopic(courseSlug, topic)}`;
+    contentCanonicalUrl(topic.canonicalUrl, pathForTopic(courseSlug, topic));
   const graph = [
     {
       "@type": "BreadcrumbList",
@@ -137,7 +137,7 @@ export async function buildTopicMetadata(courseSlug, topicPath) {
   const title = topic.seoTitle || topic.title;
   const description = topic.seoDescription || topic.excerpt;
   const canonical =
-    topic.canonicalUrl || `${siteUrl}${pathForTopic(courseSlug, topic)}`;
+    contentCanonicalUrl(topic.canonicalUrl, pathForTopic(courseSlug, topic));
   const nestedImageParams = new URLSearchParams({ course: courseSlug });
   topicPath.forEach((segment) => nestedImageParams.append("path", segment));
   const image = absoluteUrl(

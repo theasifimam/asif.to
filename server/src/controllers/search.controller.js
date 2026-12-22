@@ -10,7 +10,7 @@ import Company from "../models/Company.js";
 import { hasPermission } from "../utils/permissions.js";
 import { publicJobFilter } from "../utils/jobValidation.js";
 import { countQuestionsByCategory, isThinInterviewCategory } from "../utils/interviewCategoryQuality.js";
-import { isLegacyChapterPath, sameSiteCanonicalPath } from "../utils/canonical.js";
+import { currentCanonicalPath, isLegacyChapterPath, sameSiteCanonicalPath } from "../utils/canonical.js";
 
 const CACHE_MS = 60_000;
 let cachedIndex = null;
@@ -119,7 +119,9 @@ async function buildSearchIndex(req, res, admin) {
       const catSlug = item.category?.slug || "fundamentals";
       // A stored canonical (e.g. /:course/interview-questions/:category/:slug) is
       // what the question page declares, so list that URL rather than the short one.
-      const canonicalPath = courseSlug && item.slug ? sameSiteCanonicalPath(item.canonicalUrl) : "";
+      const canonicalPath = courseSlug && item.slug
+        ? currentCanonicalPath(item.canonicalUrl, `/${courseSlug}/interview-questions/${item.slug}`)
+        : "";
       const url =
         canonicalPath
           || (courseSlug && item.slug

@@ -1,6 +1,6 @@
 import ArticleClient from "@/components/articles/ArticleClient";
 import { authorIdentity, buildPersonSchema } from "@/lib/authorIdentity";
-import { absoluteUrl, assetUrl, jsonLd } from "@/lib/seo";
+import { assetUrl, contentCanonicalUrl, jsonLd, absoluteUrl } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ContentUnavailableError, isTransientStatus } from "@/lib/publicContent";
 
@@ -54,7 +54,7 @@ import { processInternalLinks } from "@/lib/internalLinks";
 // Old links end in "-<id>"; they show the same article, so point them all at the
 // clean slug (the URL the sitemap lists) instead of declaring themselves canonical.
 function articleCanonical(article, requestedSlug) {
-  return absoluteUrl(
+  return contentCanonicalUrl(
     article.canonicalUrl,
     `/articles/${article.slug || requestedSlug}`,
   );

@@ -54,6 +54,36 @@ export function chapterCanonicalUrl(value, fallbackPath) {
   return absoluteUrl("", fallbackPath);
 }
 
+const segments = (path) => {
+  const parts = path.split(/[?#]/)[0].split("/").filter(Boolean);
+  try {
+    return parts.map(decodeURIComponent);
+  } catch {
+    return parts;
+  }
+};
+
+// Stored canonicals go stale when a course or page is renamed, and then point
+// Google at a dead URL. Honour a same-site one only while it still names this
+// page: same section (first segment) and same slug (last segment). Off-site
+// canonicals are deliberate and kept.
+export function contentCanonicalUrl(value, actualPath) {
+  const actual = absoluteUrl("", actualPath);
+  const stored = String(value || "").trim();
+  if (!stored) return actual;
+  try {
+    const url = new URL(stored, `${siteUrl}/`);
+    if (!sameSiteHost(url.hostname)) return url.href;
+    const a = segments(url.pathname);
+    const b = segments(actualPath);
+    return a.length > 1 && a[0] === b[0] && a.at(-1) === b.at(-1)
+      ? `${siteUrl}${url.pathname.replace(/\/+$/, "")}`
+      : actual;
+  } catch {
+    return actual;
+  }
+}
+
 export function assetUrl(value) {
   const candidate = String(value || "/logo.png").trim();
   if (/^https?:\/\//i.test(candidate)) return candidate;

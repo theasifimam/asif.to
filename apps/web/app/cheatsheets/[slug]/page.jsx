@@ -1,6 +1,6 @@
 import CheatsheetReader from "@/components/courses/CheatsheetReader";
 import { getCheatsheet, getRelatedContent } from "@/lib/publicContent";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, contentCanonicalUrl } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
   const description =
     cheatsheet.seoDescription ||
     `Quick syntax reference, code examples and guides for ${cheatsheet.title} on asif.to.`;
-  const canonical = absoluteUrl(
+  const canonical = contentCanonicalUrl(
     cheatsheet.canonicalUrl,
     `/cheatsheets/${slug}`,
   );
@@ -50,7 +50,7 @@ export default async function CheatsheetPage({ params }) {
   const { slug } = await params;
   const cheatsheet = await getCheatsheet(slug);
   if (!cheatsheet) notFound();
-  const canonical = absoluteUrl(
+  const canonical = contentCanonicalUrl(
     cheatsheet.canonicalUrl,
     `/cheatsheets/${slug}`,
   );
