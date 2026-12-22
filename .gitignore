@@ -13,3 +13,6 @@ out/
 media/*
 
 .tmp-communications-chrome
+# User uploads live only on the server, never in git
+server/uploads/
+server/private_uploads/
