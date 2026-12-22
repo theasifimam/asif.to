@@ -171,10 +171,7 @@ export async function generateMetadata({ params, searchParams }) {
     return buildChapterMetadata(chapterData, courseSlug, topicSlug);
   }
 
-  return {
-    title: "Page Not Found",
-    robots: { index: false, follow: false },
-  };
+  notFound();
 }
 
 export default async function PublicTopicPage({ params, searchParams }) {

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { useAppDispatch } from "@/lib/store/hooks";
-import { setOAuthCredentials } from "@/lib/store/authSlice";
+import { authResolved, setOAuthCredentials } from "@/lib/store/authSlice";
 import { RefreshCw } from "lucide-react";
 import LogoLoader from "@/components/ui/LogoLoader";
 
@@ -13,7 +13,11 @@ export default function AuthBridge({ children }) {
   const [bridgeError, setBridgeError] = useState(false);
 
   useEffect(() => {
-    if (status === "loading" || !session?.user) return;
+    if (status === "loading") return;
+    if (!session?.user) {
+      dispatch(authResolved());
+      return;
+    }
 
     let cancelled = false;
     setBridgeError(false);
@@ -55,7 +59,10 @@ export default function AuthBridge({ children }) {
               dispatch(setOAuthCredentials({ user: result.user }));
           } catch {
             // Give up — show inline error; do NOT destroy the NextAuth session
-            if (!cancelled) setBridgeError(true);
+            if (!cancelled) {
+              setBridgeError(true);
+              dispatch(authResolved());
+            }
           } finally {
             if (!cancelled) setOauthReady(true);
           }
@@ -67,9 +74,13 @@ export default function AuthBridge({ children }) {
     };
   }, [session, status, dispatch]);
 
-  const ready = status !== "loading" && (!session?.user || oauthReady);
+  // While the session is still "loading" (always the case on the server) the page
+  // must render: returning a loader here strips all content, and real 404s, from
+  // the HTML search engines receive. Only a signed-in OAuth user waits, until the
+  // backend session cookie exists.
+  const waitingForBackendSession = Boolean(session?.user) && !oauthReady;
 
-  if (!ready)
+  if (waitingForBackendSession)
     return (
       <div className="grid min-h-screen place-items-center bg-zinc-50 dark:bg-zinc-950">
         <LogoLoader className="h-16 w-16 sm:h-20 sm:w-20" />

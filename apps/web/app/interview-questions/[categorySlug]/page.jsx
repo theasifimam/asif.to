@@ -2,7 +2,7 @@ import CategoryInterviewGuide, {
   buildCategoryInterviewGuideMetadata,
 } from "@/components/interview/InterviewQuestionsGuide";
 import { getPublicInterviewCategory } from "@/lib/publicContent";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 export const revalidate = 60;
 
@@ -16,6 +16,7 @@ export async function generateMetadata({ params, searchParams }) {
       `/${encodeURIComponent(data.category.course.slug)}/interview-questions/${encodeURIComponent(data.category.slug || categorySlug)}${pageQuery}`,
     );
   }
+  if (!data?.category) notFound();
   return buildCategoryInterviewGuideMetadata(categorySlug, page);
 }
 
@@ -32,6 +33,7 @@ export default async function InterviewCategoryLandingPage({
       `/${encodeURIComponent(data.category.course.slug)}/interview-questions/${encodeURIComponent(data.category.slug || categorySlug)}${pageQuery}`,
     );
   }
+  if (!data?.category) notFound();
   return (
     <CategoryInterviewGuide
       categorySlug={categorySlug}

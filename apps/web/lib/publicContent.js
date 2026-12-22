@@ -72,6 +72,10 @@ export const getPublicArticles = cache((limit = 6) =>
   fetchPublicData(`/articles?limit=${encodeURIComponent(limit)}`, "public articles"),
 );
 
+export const getArticleList = cache(() =>
+  fetchPageContent("/articles", "article list"),
+);
+
 export function getPublicTopic(courseSlug, topicPath) {
   if (!Array.isArray(topicPath) || !topicPath.length) return null;
 

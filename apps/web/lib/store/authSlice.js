@@ -51,12 +51,17 @@ const authSlice = createSlice({
             state.user = JSON.parse(userStr);
             state.token = token;
             state.isAuthenticated = true;
+            state.isInitialized = true;
           } catch {
             // corrupted data
           }
         }
-        state.isInitialized = true;
+        // Without a stored token the visitor may still have an OAuth session;
+        // AuthBridge dispatches authResolved once that is known.
       }
+    },
+    authResolved(state) {
+      state.isInitialized = true;
     },
     toggleBookmark(state, action) {
       if (state.user) {
@@ -91,6 +96,7 @@ export const {
   setOAuthCredentials,
   clearCredentials,
   hydrateAuth,
+  authResolved,
   toggleBookmark,
 } = authSlice.actions;
 export default authSlice.reducer;

@@ -1,6 +1,7 @@
 import ArticleClient from "@/components/articles/ArticleClient";
 import { authorIdentity, buildPersonSchema } from "@/lib/authorIdentity";
 import { absoluteUrl, assetUrl, jsonLd } from "@/lib/seo";
+import { notFound } from "next/navigation";
 import { ContentUnavailableError, isTransientStatus } from "@/lib/publicContent";
 
 export const dynamic = "force-dynamic";
@@ -50,16 +51,20 @@ async function getArticle(slugWithId) {
 import { getImageUrl } from "@/lib/config";
 import { processInternalLinks } from "@/lib/internalLinks";
 
+// Old links end in "-<id>"; they show the same article, so point them all at the
+// clean slug (the URL the sitemap lists) instead of declaring themselves canonical.
+function articleCanonical(article, requestedSlug) {
+  return absoluteUrl(
+    article.canonicalUrl,
+    `/articles/${article.slug || requestedSlug}`,
+  );
+}
+
 export async function generateMetadata({ params }) {
   const { slug: slugWithId } = await params;
   const article = await getArticle(slugWithId);
 
-  if (!article) {
-    return {
-      title: "Article Not Found | asif.to",
-      robots: { index: false, follow: false },
-    };
-  }
+  if (!article) notFound();
 
   // Honour the SEO fields set in the admin editor; fall back to generated text.
   const description =
@@ -67,10 +72,7 @@ export async function generateMetadata({ params }) {
     (article.content
       ? article.content.replace(/<[^>]*>/g, "").substring(0, 160) + "..."
       : "Read the latest investigations on asif.to.");
-  const canonical = absoluteUrl(
-    article.canonicalUrl,
-    `/articles/${slugWithId}`,
-  );
+  const canonical = articleCanonical(article, slugWithId);
 
   return {
     title: article.seoTitle?.trim() || `${article.title} | asif.to`,
@@ -109,10 +111,8 @@ export async function generateMetadata({ params }) {
 export default async function ArticlePage({ params }) {
   const { slug: slugWithId } = await params;
   const article = await getArticle(slugWithId);
-  const canonical = absoluteUrl(
-    article?.canonicalUrl,
-    `/articles/${slugWithId}`,
-  );
+  if (!article) notFound();
+  const canonical = articleCanonical(article, slugWithId);
   
   if (article && article.content) {
     const currentPath = `/articles/${slugWithId}`;

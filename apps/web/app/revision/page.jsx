@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { Suspense, useState, useMemo } from "react";
 // ASIF_COURSE_LEARNING_FLOW_V1:revision-imports
 import { useSearchParams, useRouter } from "next/navigation";
+import LogoLoader from "@/components/ui/LogoLoader";
 import Link from "next/link";
 import Image from "next/image";
 import { recordCourseStage } from "@/lib/courseProgress";
@@ -24,7 +25,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-export default function RevisionPage() {
+function RevisionPageContent() {
   // ASIF_COURSE_LEARNING_FLOW_V1:revision-query-state
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -386,5 +387,20 @@ export default function RevisionPage() {
 
       <Footer />
     </div>
+  );
+}
+
+// useSearchParams needs a Suspense boundary for this page to be prerendered.
+export default function RevisionPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-screen place-items-center">
+          <LogoLoader className="h-16 w-16" />
+        </div>
+      }
+    >
+      <RevisionPageContent />
+    </Suspense>
   );
 }

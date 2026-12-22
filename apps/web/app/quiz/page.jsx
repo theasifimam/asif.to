@@ -1,7 +1,7 @@
 "use client";
 
 import LogoLoader from "@/components/ui/LogoLoader";
-import React, { useState, useMemo } from "react";
+import React, { Suspense, useState, useMemo } from "react";
 // ASIF_COURSE_LEARNING_FLOW_V1:quiz-imports
 import { useSearchParams } from "next/navigation";
 import { recordCourseStage } from "@/lib/courseProgress";
@@ -36,7 +36,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export default function QuizPage() {
+function QuizPageContent() {
   // ASIF_COURSE_LEARNING_FLOW_V1:quiz-query-state
   const searchParams = useSearchParams();
   const initialCourse = searchParams.get("course");
@@ -702,5 +702,20 @@ export default function QuizPage() {
 
       <Footer />
     </div>
+  );
+}
+
+// useSearchParams needs a Suspense boundary for this page to be prerendered.
+export default function QuizPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-screen place-items-center">
+          <LogoLoader className="h-16 w-16" />
+        </div>
+      }
+    >
+      <QuizPageContent />
+    </Suspense>
   );
 }

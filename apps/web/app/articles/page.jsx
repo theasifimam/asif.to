@@ -1,30 +1,28 @@
-"use client";
-
-import LogoLoader from "@/components/ui/LogoLoader";
 import Header from "@/components/layout/Header";
 import Link from "next/link";
 import Footer from "@/components/layout/Footer";
 import ArticleCard from "@/components/articles/ArticleCard";
-import { useGetArticlesQuery } from "@/lib/api/articlesApi";
+import { getArticleList } from "@/lib/publicContent";
+import { absoluteUrl } from "@/lib/seo";
 import { Newspaper, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 
-export default function ArticlesPage() {
-  const { data: response, isLoading } = useGetArticlesQuery({});
-  const articles = response?.data || [];
+export const revalidate = 60;
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <LogoLoader className="h-14 w-14 sm:h-16 sm:w-16 text-blue-600 dark:text-blue-500" />
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-zinc-500">
-            Synchronizing Archive Dispatches...
-          </span>
-        </div>
-      </div>
-    );
-  }
+const title = "Articles | asif.to";
+const description =
+  "Technical articles, guides and case studies from asif.to on building and shipping web apps.";
+
+export const metadata = {
+  title: { absolute: title },
+  description,
+  alternates: { canonical: absoluteUrl("", "/articles") },
+  openGraph: { title, description, url: absoluteUrl("", "/articles"), type: "website" },
+};
+
+export default async function ArticlesPage() {
+  const list = await getArticleList();
+  const articles = Array.isArray(list) ? list : [];
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-500">

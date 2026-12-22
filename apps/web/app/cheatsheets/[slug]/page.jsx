@@ -13,12 +13,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const cheatsheet = await getCheatsheet(slug);
 
-  if (!cheatsheet) {
-    return {
-      title: "Cheatsheet Not Found",
-      robots: { index: false, follow: false },
-    };
-  }
+  if (!cheatsheet) notFound();
 
   const title =
     cheatsheet.seoTitle || `${cheatsheet.title} | Coding Cheatsheet`;

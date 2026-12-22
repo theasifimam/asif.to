@@ -2,6 +2,9 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "date-fns"],
   },
+  // Next streams metadata into <body> for dynamic pages; search engines only honour
+  // canonical and robots tags in <head>, so always send metadata there.
+  htmlLimitedBots: /.*/,
   // Allows CI/verification builds to avoid a .next directory held by a local dev server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   async redirects() {
