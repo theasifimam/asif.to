@@ -1,0 +1,102 @@
+name: Build and deploy
+
+# Builds the web and admin apps on a GitHub runner (the server is too small to build
+# them), pulls the code on the server, uploads both finished .next folders over SSH,
+# then restarts only the asif.to processes (other sites share this server).
+#
+# .next is tracked in git and the running apps rewrite files in it, so the server
+# first throws those changes away; otherwise `git pull` refuses to overwrite them.
+# User uploads are untracked and ignored, so none of these steps touch them.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  # Never stop a deploy halfway through an upload or restart; queue the next one instead.
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            apps/admin/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: apps/web
+        run: npm ci
+
+      # NEXT_PUBLIC_* values are baked in at build time.
+      - name: Write production env for the build
+        run: printf '%s\n' "$WEB_ENV_FILE" > apps/web/.env.production
+        env:
+          WEB_ENV_FILE: ${{ secrets.WEB_ENV_FILE }}
+
+      - name: Build web
+        working-directory: apps/web
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Build admin
+        working-directory: apps/admin
+        run: |
+          printf '%s\n' "$ADMIN_ENV_FILE" > .env.production
+          npm ci
+          npm run build
+        env:
+          ADMIN_ENV_FILE: ${{ secrets.ADMIN_ENV_FILE }}
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+
+      - name: Pull code and install dependencies on the server
+        run: |
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' \
+              && git checkout -- apps/web/.next apps/admin/.next \
+              && git pull --ff-only \
+              && (cd apps/web && npm ci --omit=dev) \
+              && (cd apps/admin && npm ci --omit=dev) \
+              && (cd server && npm ci --omit=dev)"
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+
+      - name: Upload .next to the server
+        run: |
+          for app in web admin; do
+            rsync -az --delete --exclude=/cache -e "ssh -i ~/.ssh/id_deploy" \
+              "apps/$app/.next/" \
+              "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/apps/$app/.next/"
+          done
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+
+      - name: Restart pm2
+        run: |
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "pm2 restart asif-to-api asif-to-web asif-to-admin --update-env"
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
