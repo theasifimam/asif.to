@@ -80,7 +80,8 @@ async function buildSearchIndex(req, res, admin) {
       });
     });
     topics.filter((item) => item.course && (admin || item.course.status === "published")).forEach((item) => {
-      const categorySlug = item.category?.slug && item.category.slug !== item.slug ? `/${item.category.slug}` : "";
+      // Matches pathForTopic in the web app: only interview topics live under their category.
+      const categorySlug = item.type === "interview" && item.category?.slug && item.category.slug !== item.slug ? `/${item.category.slug}` : "";
       items.push({ id: `topic:${item._id}`, type: item.type === "interview" ? "question" : "topic", title: item.title,
         url: `/${item.course.slug}${categorySlug}/${item.slug}`, description: item.excerpt,
         adminUrl: `/topics/${item._id}/edit`,

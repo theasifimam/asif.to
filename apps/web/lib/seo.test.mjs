@@ -32,6 +32,7 @@ test("contentCanonicalUrl drops stored canonicals left behind by renames", () =>
   const path = "/javascript/interview-questions/web-components";
   assert.equal(contentCanonicalUrl("https://asif.to/javascript-complete-guide/interview-questions/web-components", path), `https://asif.to${path}`);
   assert.equal(contentCanonicalUrl("https://asif.to/javascript/interview-questions/dom/web-components", path), "https://asif.to/javascript/interview-questions/dom/web-components");
+  assert.equal(contentCanonicalUrl("https://asif.to/reactjs/hooks/useeffect", "/reactjs/useeffect"), "https://asif.to/reactjs/useeffect");
   assert.equal(contentCanonicalUrl("/articles/old-slug", "/articles/new-slug"), "https://asif.to/articles/new-slug");
   assert.equal(contentCanonicalUrl("https://example.com/original", path), "https://example.com/original");
   assert.equal(contentCanonicalUrl("", path), `https://asif.to${path}`);

@@ -76,7 +76,9 @@ export function contentCanonicalUrl(value, actualPath) {
     if (!sameSiteHost(url.hostname)) return url.href;
     const a = segments(url.pathname);
     const b = segments(actualPath);
-    return a.length > 1 && a[0] === b[0] && a.at(-1) === b.at(-1)
+    // Only question pages also answer under /:course/interview-questions/:category/:slug.
+    const sameShape = a.length === b.length || a[1] === "interview-questions";
+    return a.length > 1 && sameShape && a[0] === b[0] && a.at(-1) === b.at(-1)
       ? `${siteUrl}${url.pathname.replace(/\/+$/, "")}`
       : actual;
   } catch {
