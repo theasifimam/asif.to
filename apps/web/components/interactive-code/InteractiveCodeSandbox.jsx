@@ -27,7 +27,9 @@ export default function InteractiveCodeSandbox(props) {
     navigator.serviceWorker.getRegistrations().then(async (registrations) => {
       const localRegistrations = registrations.filter((registration) => {
         try {
-          return new URL(registration.active?.scriptURL || registration.waiting?.scriptURL || registration.installing?.scriptURL || "").origin === window.location.origin;
+          const url = new URL(registration.active?.scriptURL || registration.waiting?.scriptURL || registration.installing?.scriptURL || "");
+          // Keep the site's own app worker (/sw.js); only remove leftovers from the old Sandpack experiment.
+          return url.origin === window.location.origin && url.pathname !== "/sw.js";
         } catch {
           return false;
         }

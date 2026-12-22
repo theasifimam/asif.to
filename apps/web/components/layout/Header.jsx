@@ -146,6 +146,17 @@ export default function Header() {
 
           {/* Desktop Navigation - Minimal Aesthetic */}
           <nav className="hidden lg:flex items-center gap-1.5 text-xs font-bold relative z-[100]">
+            <Link
+              href="/jobs"
+              className={`flex h-9 items-center px-4 rounded-full transition-all ${
+                isJobsActive
+                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
+                  : "text-zinc-600 dark:text-zinc-300 hover:text-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              }`}
+            >
+              Jobs
+            </Link>
+
             {/* Learn Dropdown (Tree Structure) */}
             <div className="relative group/learn">
               <Link
@@ -331,17 +342,6 @@ export default function Header() {
                 </div>
               </div>
             </div>
-
-            <Link
-              href="/jobs"
-              className={`flex h-9 items-center px-4 rounded-full transition-all ${
-                isJobsActive
-                  ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
-                  : "text-zinc-600 dark:text-zinc-300 hover:text-foreground hover:bg-zinc-100 dark:hover:bg-zinc-800"
-              }`}
-            >
-              Jobs
-            </Link>
 
             <Link
               href="/library"
