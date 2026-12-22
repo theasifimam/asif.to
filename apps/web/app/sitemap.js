@@ -114,6 +114,10 @@ export default async function sitemap() {
   // 2. Fetch search index from backend (covers all dynamic content: courses, chapters, topics, articles, cheatsheets, questions)
   const searchIndex = await fetchApi("/search/index");
 
+  // Failing keeps the last good sitemap; carrying on would publish one with
+  // almost every page missing and cache it for an hour.
+  if (!searchIndex) throw new Error("Sitemap: search index unavailable");
+
   const dynamicEntries = [];
   const existingUrls = new Set();
 

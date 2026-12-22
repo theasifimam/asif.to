@@ -391,9 +391,6 @@ export default async function CourseTopicPage({ courseSlug, topicPath }) {
   if (topic.content) {
     topic.content = await processInternalLinks(topic.content, currentPath);
   }
-  if (topic.excerpt) {
-    topic.excerpt = await processInternalLinks(topic.excerpt, currentPath);
-  }
 
   const questions = await Promise.all(
     (topic.interviewQuestions || []).map(async (question, index) => ({
