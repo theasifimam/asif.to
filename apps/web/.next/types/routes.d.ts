@@ -4,7 +4,7 @@
 type AppRoutes = never
 type AppRouteHandlerRoutes = "/api/auth/[...nextauth]" | "/api/auth/backend-session" | "/api/certificate-qr" | "/api/search-index" | "/topic-opengraph-image"
 type PageRoutes = never
-type LayoutRoutes = "/" | "/[username]/settings" | "/contact" | "/jobs" | "/legal" | "/quiz" | "/revision" | "/subscribe" | "/tutorials/[id]"
+type LayoutRoutes = "/" | "/[username]/settings" | "/contact" | "/faq" | "/jobs" | "/legal" | "/quiz" | "/revision" | "/subscribe" | "/tutorials/[id]"
 type RedirectRoutes = "/robot.txt"
 type RewriteRoutes = never
 type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes | AppRouteHandlerRoutes
@@ -18,6 +18,7 @@ interface ParamMap {
   "/api/certificate-qr": {}
   "/api/search-index": {}
   "/contact": {}
+  "/faq": {}
   "/jobs": {}
   "/legal": {}
   "/quiz": {}
@@ -35,6 +36,7 @@ interface LayoutSlotMap {
   "/": "modal"
   "/[username]/settings": never
   "/contact": never
+  "/faq": never
   "/jobs": never
   "/legal": never
   "/quiz": never

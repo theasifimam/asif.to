@@ -131,7 +131,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/tmp/b/apps/web",
+    "outputFileTracingRoot": "/tmp/b2/apps/web",
     "allowedDevOrigins": [
       "192.168.1.11:3000",
       "localhost:3000"
@@ -324,11 +324,11 @@
       "trustHostHeader": false,
       "isExperimentalCompile": false
     },
-    "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+    "htmlLimitedBots": ".*",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.mjs",
     "turbopack": {
-      "root": "/tmp/b/apps/web"
+      "root": "/tmp/b2/apps/web"
     },
     "distDirRoot": ".next",
     "_originalRedirects": [
@@ -339,7 +339,7 @@
       }
     ]
   },
-  "appDir": "/tmp/b/apps/web",
+  "appDir": "/tmp/b2/apps/web",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",
