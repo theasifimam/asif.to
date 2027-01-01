@@ -4,6 +4,7 @@ import { syncJobSource } from "./jobImport.service.js";
 import { ensureDefaultPublicJobSources } from "./defaultSources.service.js";
 import { runDailyJobAlertDigests } from "./jobAlert.service.js";
 import { runDiscovery } from "./companyDiscovery.service.js";
+import { purgeExpiredJobs } from "./jobCleanup.service.js";
 
 // ─── Discovery scheduler state ────────────────────────────────────────────────
 let lastDiscoveryRun = null;
@@ -114,6 +115,9 @@ let maintenanceInFlight = false;
 async function runMaintenanceOnce() {
   if (maintenanceInFlight) return;
   maintenanceInFlight = true;
+  // First, and on its own: when the database is over quota every write below fails, but deletes free space.
+  try { await purgeExpiredJobs(); }
+  catch (error) { console.error("[JOBS] expired job cleanup failed:", error.message); }
   try { await runMaintenance(); }
   catch (error) { console.error("[JOBS] maintenance failed:", error.message); }
   finally { maintenanceInFlight = false; }

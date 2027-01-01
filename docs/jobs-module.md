@@ -75,7 +75,7 @@ Jobs record `creationOrigin` separately from public `status`, plus provider/sour
 
 Deduplication checks provider/source job ID, normalized application URL, then the normalized company/title/location/employment fingerprint. Exact identities update in place. Uncertain cross-source matches are held as pending duplicate-review records and do not auto-publish.
 
-Trusted sources auto-publish only when the source enables auto publishing, validation passes, the record is not a duplicate, and the quality threshold is met. All other valid records enter pending review. A job missing from two successful syncs becomes `source_removed`; a published job then expires unless an admin protected its status. Historical jobs are never auto-deleted.
+Trusted sources auto-publish only when the source enables auto publishing, validation passes, the record is not a duplicate, and the quality threshold is met. All other valid records enter pending review. A job missing from two successful syncs becomes `source_removed`; a published job then expires unless an admin protected its status. Imported jobs are permanently deleted `JOB_EXPIRED_RETENTION_DAYS` (14; 0 disables) days after they expire, to keep the database inside its storage quota. Jobs that someone applied to or saved, jobs their source still lists, manually added jobs and jobs with an admin-protected status are kept.
 
 Admin edits protect only fields whose normalized values actually changed. Those `overrideFields` are skipped by later syncs. Bulk status and featured actions protect their respective fields as well. Every stored imported job remains editable, hideable, archivable, and deletable in the existing Jobs admin.
 
