@@ -1,15 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import Markdown from "@uiw/react-markdown-preview";
 import { useTheme } from "next-themes";
 import MarkdownCodePlayground from "@/components/interactive-code/MarkdownCodePlayground";
 
-const Markdown = dynamic(
-  () =>
-    import("@uiw/react-md-editor").then((module) => module.default.Markdown),
-  { ssr: false },
-);
-
+// Import the renderer directly: loading it with `ssr: false` left the body of every
+// interview answer, guide and cheatsheet out of the HTML that search engines receive.
 export default function TopicMarkdown({ content }) {
   const { resolvedTheme } = useTheme();
 
