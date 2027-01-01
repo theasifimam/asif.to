@@ -38,7 +38,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/_not-found",
       "dataRoute": "/_not-found.rsc",
@@ -63,7 +63,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/(.)login",
       "dataRoute": "/(.)login.rsc",
@@ -88,7 +88,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/(.)signup",
       "dataRoute": "/(.)signup.rsc",
@@ -113,7 +113,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/about",
       "dataRoute": "/about.rsc",
@@ -138,7 +138,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/articles",
       "dataRoute": "/articles.rsc",
@@ -163,7 +163,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/bookmarks",
       "dataRoute": "/bookmarks.rsc",
@@ -188,7 +188,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/cheatsheets",
       "dataRoute": "/cheatsheets.rsc",
@@ -213,7 +213,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/contact",
       "dataRoute": "/contact.rsc",
@@ -238,7 +238,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/courses",
       "dataRoute": "/courses.rsc",
@@ -263,7 +263,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/email-preferences",
       "dataRoute": "/email-preferences.rsc",
@@ -288,7 +288,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/faq",
       "dataRoute": "/faq.rsc",
@@ -342,7 +342,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/interview-questions",
       "dataRoute": "/interview-questions.rsc",
@@ -367,7 +367,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/jobs/my",
       "dataRoute": "/jobs/my.rsc",
@@ -392,7 +392,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/jobs/salaries",
       "dataRoute": "/jobs/salaries.rsc",
@@ -417,7 +417,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/library",
       "dataRoute": "/library.rsc",
@@ -471,7 +471,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/play",
       "dataRoute": "/play.rsc",
@@ -496,7 +496,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/playground",
       "dataRoute": "/playground.rsc",
@@ -521,7 +521,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/css/css-grid-layout.rsc",
@@ -546,7 +546,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/css/flexbox-navbar.rsc",
@@ -571,7 +571,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/css/responsive-card.rsc",
@@ -596,7 +596,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/html/accessible-contact-form.rsc",
@@ -621,7 +621,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/javascript/character-frequency.rsc",
@@ -646,7 +646,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/javascript/debounce-function.rsc",
@@ -671,7 +671,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/javascript/flatten-an-array.rsc",
@@ -696,7 +696,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/javascript/remove-duplicates.rsc",
@@ -721,7 +721,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/javascript/reverse-a-string.rsc",
@@ -746,7 +746,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/nextjs/client-counter.rsc",
@@ -771,7 +771,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/nextjs/dynamic-route-links.rsc",
@@ -796,7 +796,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/nextjs/optimized-navigation.rsc",
@@ -821,7 +821,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/accordion.rsc",
@@ -846,7 +846,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/controlled-form.rsc",
@@ -871,7 +871,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/counter.rsc",
@@ -896,7 +896,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/search-filter.rsc",
@@ -921,7 +921,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/todo-list.rsc",
@@ -946,7 +946,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/react/use-debounce-hook.rsc",
@@ -971,7 +971,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/web/accordion.rsc",
@@ -996,7 +996,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/web/modal.rsc",
@@ -1021,7 +1021,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/web/tabs.rsc",
@@ -1046,7 +1046,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice/[technology]/[slug]",
       "dataRoute": "/practice/web/todo-list.rsc",
@@ -1071,7 +1071,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/practice",
       "dataRoute": "/practice.rsc",
@@ -1096,7 +1096,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 30,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/privacy",
       "dataRoute": "/privacy.rsc",
@@ -1121,7 +1121,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/quiz",
       "dataRoute": "/quiz.rsc",
@@ -1146,7 +1146,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/revision",
       "dataRoute": "/revision.rsc",
@@ -1200,7 +1200,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/run",
       "dataRoute": "/run.rsc",
@@ -1225,7 +1225,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/search",
       "dataRoute": "/search.rsc",
@@ -1280,7 +1280,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 60,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/subscribe",
       "dataRoute": "/subscribe.rsc",
@@ -1305,7 +1305,7 @@
           "value": "multipart/form-data;.*"
         }
       ],
-      "initialRevalidateSeconds": 5,
+      "initialRevalidateSeconds": 30,
       "initialExpireSeconds": 31536000,
       "srcRoute": "/terms",
       "dataRoute": "/terms.rsc",
@@ -1404,8 +1404,8 @@
   },
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "56006a26d7956fa512486625ef99b6e1",
-    "previewModeSigningKey": "bfc234e56dbfe96ba62be7226623bc08a783005cff4e3545de1fc3be488db6f3",
-    "previewModeEncryptionKey": "b3a500ad9f7ffab17528072ddc196bf69256fd9615b02b4d62eb04aaa498a9c8"
+    "previewModeId": "e22d6244f2d840dcc8186db2613ab0ab",
+    "previewModeSigningKey": "a0ca5847c2eeaf90c3ee635425c18f5957674f658389095ac569041eb5b0550f",
+    "previewModeEncryptionKey": "d105719d09f56558f818672afcb7e2e9445df127128550cd84545116df64a876"
   }
 }

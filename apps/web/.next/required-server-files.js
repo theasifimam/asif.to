@@ -131,7 +131,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/tmp/b2/apps/web",
+    "outputFileTracingRoot": "/home/runner/work/asif.to/asif.to/apps/web",
     "allowedDevOrigins": [
       "192.168.1.11:3000",
       "localhost:3000"
@@ -192,7 +192,7 @@ self.__SERVER_FILES_MANIFEST={
       "proxyPrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 1,
+      "cpus": 3,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptTimeoutInSeconds": 7,
@@ -328,7 +328,7 @@ self.__SERVER_FILES_MANIFEST={
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.mjs",
     "turbopack": {
-      "root": "/tmp/b2/apps/web"
+      "root": "/home/runner/work/asif.to/asif.to/apps/web"
     },
     "distDirRoot": ".next",
     "_originalRedirects": [
@@ -339,7 +339,7 @@ self.__SERVER_FILES_MANIFEST={
       }
     ]
   },
-  "appDir": "/tmp/b2/apps/web",
+  "appDir": "/home/runner/work/asif.to/asif.to/apps/web",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",
