@@ -1,0 +1,69 @@
+# Temporary: builds apps/web and commits .next to this branch. Removed before merging.
+name: Build web once
+on:
+  push:
+    branches: [claude/job-cleanup-and-code-colours]
+    paths: [".github/workflows/build-web-once.yml"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_PUBLIC_API_URL: https://api.asif.to/api/v1
+      NEXT_PUBLIC_STORAGE_URL: https://api.asif.to
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-ND9QP58PQ6
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - name: Build
+        run: |
+          rm -rf .next
+          npm run build
+      - name: Check the text is in the server HTML
+        env:
+          AUTH_SECRET: throwaway-value-for-this-check-only
+          AUTH_TRUST_HOST: "true"
+        run: |
+          cp -r .next /tmp/next-clean
+          npx next start -p 3055 > /tmp/start.log 2>&1 &
+          sleep 8
+          cat > /tmp/check.mjs <<'JS'
+          const pages = [
+            "/cheatsheets/nodejs-express",
+            "/cheatsheets/complete-nextjs-cheatsheet",
+            "/reactjs/useeffect-complete-guide",
+            "/javascript/interview-questions/strings-string-methods/what-are-tagged-template-literals",
+            "/", "/jobs", "/courses/html",
+          ];
+          let bad = 0;
+          for (const [i, p] of pages.entries()) {
+            const r = await fetch("http://127.0.0.1:3055" + p);
+            const h = await r.text();
+            const text = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+            const words = text.split(/\s+/).length;
+            const body = h.includes('class="wmde-markdown') || /wmde-markdown/.test(h.replace(/<script[\s\S]*?<\/script>/g, ""));
+            console.log(r.status, words + " words", "markdown body:", body, p);
+            if (r.status !== 200 || (i < 4 && !body)) bad++;
+          }
+          process.exit(bad ? 1 : 0);
+          JS
+          node /tmp/check.mjs || { tail -30 /tmp/start.log; exit 1; }
+          kill %1 || true
+          rm -rf .next && mv /tmp/next-clean .next
+      - name: Commit the build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q ../../.github/workflows/build-web-once.yml
+          git add -A .next
+          git commit -q -m "Rebuild web"
+          git push
