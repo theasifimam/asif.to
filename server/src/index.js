@@ -46,6 +46,7 @@ import socialPostRoutes from "./routes/socialPost.routes.js";
 import socialIntegrationRoutes from "./routes/socialIntegration.routes.js";
 import { initializeMessagingSocket } from "./realtime/messaging.socket.js";
 import { ensureMessagingBootstrap } from "./services/messagingBootstrap.service.js";
+import { bestEffortWrite } from "./utils/bestEffortWrite.js";
 import { startSocialPublishingScheduler } from "./services/socialPublishingScheduler.service.js";
 import { startJobScheduler } from "./services/jobs/jobScheduler.service.js";
 import { startSearchConsoleScheduler } from "./services/searchConsoleScheduler.service.js";
@@ -214,7 +215,8 @@ app.use((req, res) => {
 const startServer = async () => {
   try {
     await connectDB();
-    await ensureMessagingBootstrap();
+    // Idempotent seeding: the API must still start when the database is refusing writes.
+    await bestEffortWrite("messaging bootstrap", () => ensureMessagingBootstrap());
     startSocialPublishingScheduler();
     startJobScheduler();
     startSearchConsoleScheduler();

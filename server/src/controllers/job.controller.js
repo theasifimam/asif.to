@@ -25,6 +25,7 @@ import {
   parseNullableNumber, publicJobFilter, sanitizeJobHtml,
 } from "../utils/jobValidation.js";
 import { slugify } from "../utils/slugify.js";
+import { bestEffortWrite } from "../utils/bestEffortWrite.js";
 import { diversifyByCompany } from "../utils/jobFeedOrder.js";
 import { buildJobLearning } from "../services/jobs/jobLearning.service.js";
 import { correctKeyword, suggestJobs } from "../services/jobs/jobSearch.service.js";
@@ -284,7 +285,7 @@ async function diversifiedFeed(query, filter) {
 
 export async function listPublicJobs(req, res) {
   try {
-    await expireJobs();
+    await bestEffortWrite("job expiry sweep", () => expireJobs());
     const { page, limit, skip } = pageValues(req.query);
     const filter = applyPublicFilters(req.query);
     // Mongo text search matches ANY word, so a typo still returns loose results. Correct unknown
@@ -372,8 +373,8 @@ export async function getPublicJob(req, res) {
       .populate("source", "name type careersUrl");
     if (!job) return res.status(404).json({ success: false, message: "Job not found." });
     const isExpired = job.status === "expired" || (job.expiresAt && job.expiresAt <= new Date());
-    if (isExpired && job.status !== "expired") await Job.updateOne({ _id: job._id }, { $set: { status: "expired" } });
-    await Job.updateOne({ _id: job._id }, { $inc: { views: 1 } });
+    if (isExpired && job.status !== "expired") await bestEffortWrite("job expiry", () => Job.updateOne({ _id: job._id }, { $set: { status: "expired" } }));
+    await bestEffortWrite("job view count", () => Job.updateOne({ _id: job._id }, { $inc: { views: 1 } }));
     JobEvent.create({ event: "view", job: job._id, company: job.company?._id, category: job.category, location: job.location }).catch(() => {});
     const relatedActive = publicJobFilter();
     const activeWhere = { status: relatedActive.status, postedAt: relatedActive.postedAt, _id: { $ne: job._id } };
@@ -563,7 +564,7 @@ export async function recordJobEvent(req, res) {
 
 export async function adminDashboard(req, res) {
   try {
-    await expireJobs();
+    await bestEffortWrite("job expiry sweep", () => expireJobs());
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const [active, pending, addedToday, expired, featured, applications, externalClicks, activeSources, failedImports, topJobs, categories, locations, companies] = await Promise.all([
       Job.countDocuments(publicJobFilter()), Job.countDocuments({ status: "pending" }), Job.countDocuments({ createdAt: { $gte: today } }),

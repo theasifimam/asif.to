@@ -78,6 +78,9 @@ export function brandedEmail({
 }
 
 export async function settings() {
+  // Read first: public pages call this, and an upsert on every read fails when the database refuses writes.
+  const existing = await CommunicationSettings.findOne({ key: "default" });
+  if (existing) return existing;
   return CommunicationSettings.findOneAndUpdate(
     { key: "default" },
     { $setOnInsert: { key: "default" } },
