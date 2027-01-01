@@ -29,6 +29,7 @@
     "seed:jobs-demo": "node src/scripts/seed-demo-jobs.js",
     "migrate:jobs": "node src/scripts/migrate-jobs.js",
     "backfill:job-insights": "node src/scripts/backfill-job-insights.js",
+    "report:db-usage": "node src/scripts/db-usage.js",
     "report:jobs": "node src/scripts/jobs-baseline.js",
     "find:workday-boards": "node src/scripts/find-workday-boards.js",
     "find:jsonld-sources": "node src/scripts/find-jsonld-sources.js",

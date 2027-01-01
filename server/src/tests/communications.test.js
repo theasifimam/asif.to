@@ -120,7 +120,7 @@ test("a verified inbound reply stays in the same enquiry and repeated Message-ID
   const stored = new Map(), changes = [];
   t.mock.method(EmailWebhookEvent, "findOneAndUpdate", async () => ({ _id: id, status: "PENDING" }));
   t.mock.method(EmailWebhookEvent, "updateOne", async () => ({}));
-  t.mock.method(CommunicationSettings, "findOneAndUpdate", async () => config);
+  t.mock.method(CommunicationSettings, "findOne", async () => config);
   t.mock.method(CommunicationSettings, "updateOne", async () => ({}));
   t.mock.method(ContactMessage, "findById", async value => { assert.equal(value, id); return { _id: id, email: "alex@example.com", name: "Alex", conversationNumber: "ENQ-1", subject: "Help" }; });
   t.mock.method(ContactMessage, "updateOne", async (filter, update) => { changes.push({ filter, update }); });
@@ -143,7 +143,7 @@ test("a verified inbound reply stays in the same enquiry and repeated Message-ID
 test("hard bounces permanently suppress marketing and leave security queues alone", async t => {
   t.mock.method(EmailWebhookEvent, "findOneAndUpdate", async () => ({ _id: id, status: "PENDING" }));
   t.mock.method(EmailWebhookEvent, "updateOne", async () => ({}));
-  t.mock.method(CommunicationSettings, "findOneAndUpdate", async () => config);
+  t.mock.method(CommunicationSettings, "findOne", async () => config);
   t.mock.method(CommunicationSettings, "updateOne", async () => ({}));
   t.mock.method(EmailJob, "findOne", async () => ({ _id: userId, recipient: "alex@example.com", status: "SENT" }));
   t.mock.method(EmailJob, "updateOne", async () => ({}));

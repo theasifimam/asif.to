@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { getPermissionsForRole } from "../utils/permissions.js";
 import { canRecreateDeletedAccount } from "../utils/accountLifecycle.js";
+import { saveSignIn } from "../utils/bestEffortWrite.js";
 
 import { sendWelcomeEmail } from "../services/email.service.js";
 import { verifyAndConsumeOtp } from "./otp.controller.js";
@@ -180,7 +181,7 @@ export const upsertOAuthUser = async (req, res) => {
     user.provider ||= provider;
     user.providerAccountId ||= String(providerAccountId);
     user.lastLogin = new Date();
-    await user.save({ validateBeforeSave: false });
+    await saveSignIn(user);
 
     // OAuth callbacks do not pass through the regular signup controller.
     // Send this only for a genuinely new account, not every Google login.
@@ -479,7 +480,7 @@ export const signin = async (req, res) => {
 
     // Update last login
     user.lastLogin = new Date();
-    await user.save({ validateBeforeSave: false });
+    await saveSignIn(user);
 
     const token = signToken(String(user._id));
     await sendTokenResponse(res, 200, user, token);
@@ -536,7 +537,7 @@ export const adminSignin = async (req, res) => {
     }
 
     user.lastLogin = new Date();
-    await user.save({ validateBeforeSave: false });
+    await saveSignIn(user);
 
     const token = signToken(String(user._id));
     await sendTokenResponse(res, 200, user, token);
